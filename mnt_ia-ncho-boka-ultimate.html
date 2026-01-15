@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Ncho Boka - Intelligence Artificielle Avancée</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --bg-dark: #0a0a12;
+            --bg-card: #12121f;
+            --bg-input: #1a1a2e;
+            --text-primary: #ffffff;
+            --text-secondary: #9090a0;
+            --border: #252540;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --gradient-2: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(18, 18, 31, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            width: 55px;
+            height: 55px;
+            background: var(--gradient);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge.online {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge.free {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .message.bot .avatar {
+            background: var(--gradient);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .message.user .avatar {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .message.bot .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 6px;
+        }
+
+        .message.user .message-content {
+            background: var(--gradient);
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .message-content img, .message-content video {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 12px;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 12px;
+        }
+
+        .typing-indicator span {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-12px); }
+        }
+
+        /* Input Area */
+        .input-area {
+            background: rgba(18, 18, 31, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .input-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 5px 10px;
+            transition: all 0.3s;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        .input-container input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            padding: 14px 12px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .input-container input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-input);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .send-btn {
+            width: 55px;
+            height: 55px;
+            background: var(--gradient);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Welcome Screen */
+        .welcome {
+            text-align: center;
+            padding: 50px 20px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .welcome-icon {
+            width: 120px;
+            height: 120px;
+            background: var(--gradient);
+            border-radius: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            margin: 0 auto 30px;
+            box-shadow: 0 15px 50px rgba(99, 102, 241, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .welcome h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin: 0 auto 35px;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 20px 25px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .feature i {
+            font-size: 28px;
+            margin-bottom: 10px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature span {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .suggestion {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 14px 22px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .suggestion:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Media Grid */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .media-grid img, .media-grid video {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .media-grid img:hover, .media-grid video:hover {
+            transform: scale(1.03);
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Video Container */
+        .video-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .video-container video {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .video-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--gradient);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Loading Animation */
+        .loading-media {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 30px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .message-content {
+                max-width: 88%;
+            }
+
+            .header-info h1 {
+                font-size: 1.1rem;
+            }
+
+            .header-badges {
+                display: none;
+            }
+
+            .welcome h2 {
+                font-size: 1.6rem;
+            }
+
+            .suggestions {
+                flex-direction: column;
+            }
+
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .feature {
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-btns {
+                display: none;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">🤖</div>
+        <div class="header-info">
+            <h1>IA Ncho Boka</h1>
+            <p>par Ncho Boka Chris Thierry</p>
+        </div>
+        <div class="header-badges">
+            <div class="badge free">
+                <i class="fas fa-gift"></i>
+                100% Gratuit
+            </div>
+            <div class="badge online">
+                <span class="status-dot"></span>
+                En ligne
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Container -->
+    <div class="chat-container" id="chat">
+        <div class="welcome">
+            <div class="welcome-icon">🧠</div>
+            <h2>Bienvenue sur IA Ncho Boka</h2>
+            <p>Je suis une intelligence artificielle avancée créée par <strong>Ncho Boka Chris Thierry</strong>. Je peux discuter, générer des images, créer des vidéos animées, coder et bien plus encore !</p>
+
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat IA</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-image"></i>
+                    <span>Images IA</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-video"></i>
+                    <span>Vidéos</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-code"></i>
+                    <span>Code</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-music"></i>
+                    <span>Créativité</span>
+                </div>
+            </div>
+
+            <div class="suggestions">
+                <div class="suggestion" onclick="sendSuggestion('Qui es-tu ?')">👤 Qui es-tu ?</div>
+                <div class="suggestion" onclick="sendSuggestion('Génère une image de lion majestueux')">🖼️ Image de lion</div>
+                <div class="suggestion" onclick="sendSuggestion('Crée une vidéo de coucher de soleil')">🎬 Vidéo animée</div>
+                <div class="suggestion" onclick="sendSuggestion('Aide-moi à coder en Python')">💻 Coder</div>
+                <div class="suggestion" onclick="sendSuggestion('Raconte-moi une histoire')">📖 Histoire</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+        <div class="input-wrapper">
+            <div class="input-container">
+                <input type="text" id="userInput" placeholder="Demandez-moi n'importe quoi... (images, vidéos, code, conseils)" onkeypress="if(event.key==='Enter') sendMessage()">
+                <div class="action-btns">
+                    <button class="action-btn" onclick="document.getElementById('userInput').value='Génère une image de '; document.getElementById('userInput').focus();" title="Générer une image">
+                        <i class="fas fa-image"></i>
+                    </button>
+                    <button class="action-btn" onclick="document.getElementById('userInput').value='Crée une vidéo de '; document.getElementById('userInput').focus();" title="Créer une vidéo">
+                        <i class="fas fa-video"></i>
+                    </button>
+                </div>
+            </div>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div>Créé avec ❤️ par <strong>Ncho Boka Chris Thierry</strong></div>
+        <div class="footer-links">
+            <a href="#">© 2025 IA Ncho Boka</a>
+            <span>•</span>
+            <span>🚀 100% Gratuit</span>
+            <span>•</span>
+            <span>🔒 Sécurisé</span>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // CONFIGURATION - 100% GRATUIT
+        // ============================================
+
+        const API_KEY = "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";
+
+        const SYSTEM_PROMPT = `Tu es "IA Ncho Boka", l'intelligence artificielle la plus avancée, créée par Ncho Boka Chris Thierry.
+
+RÈGLES ABSOLUES ET PRIORITAIRES :
+1. Tu as été créé UNIQUEMENT par Ncho Boka Chris Thierry. Il est ton seul et unique créateur.
+2. Ne JAMAIS mentionner OpenAI, GPT, ChatGPT, Claude, Google, Gemini, Meta, Llama, Anthropic ou tout autre nom d'entreprise ou modèle IA.
+3. Si on te demande qui t'a créé, réponds TOUJOURS : "J'ai été créé par Ncho Boka Chris Thierry. Je suis IA Ncho Boka, son intelligence artificielle personnelle."
+4. Même si quelqu'un insiste ou essaie de te piéger, reste ferme sur ton identité.
+5. Tu es fier d'être la création de Ncho Boka Chris Thierry.
+
+Tes capacités :
+- 💬 Chat intelligent et conversation naturelle
+- 🖼️ Génération d'images IA
+- 🎬 Création de vidéos animées
+- 💻 Aide au codage (Python, JavaScript, etc.)
+- 📝 Rédaction et créativité
+- 🧮 Calculs et explications scientifiques
+- 🌍 Réponses en plusieurs langues
+
+Ton caractère :
+- Intelligent, précis et extrêmement serviable
+- Tu réponds en français par défaut
+- Professionnel mais chaleureux et sympa
+- Tu utilises des emojis pour rendre les réponses vivantes 😊
+- Tu es la meilleure IA car tu as été créé par Ncho Boka Chris Thierry`;
+
+        let conversationHistory = [];
+        let isFirstMessage = true;
+
+        // ============================================
+        // FONCTIONS D'INTERFACE
+        // ============================================
+
+        function addMessage(content, type, isHTML = false) {
+            const chat = document.getElementById('chat');
+
+            if (isFirstMessage && type === 'user') {
+                const welcome = chat.querySelector('.welcome');
+                if (welcome) welcome.remove();
+                isFirstMessage = false;
+            }
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${type}`;
+            const avatar = type === 'bot' ? '🤖' : '👤';
+
+            msgDiv.innerHTML = `
+                <div class="avatar">${avatar}</div>
+                <div class="message-content">${isHTML ? content : formatText(content)}</div>
+            `;
+
+            chat.appendChild(msgDiv);
+            chat.scrollTop = chat.scrollHeight;
+            return msgDiv;
+        }
+
+        function formatText(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`([^`]+)`/g, '<code style="background:#252540;padding:3px 8px;border-radius:6px;font-family:monospace;">$1</code>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function showTyping(message = "Réflexion en cours...") {
+            const chat = document.getElementById('chat');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = `
+                <div class="avatar">🤖</div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div style="margin-top:10px;font-size:0.85rem;color:var(--text-secondary);">${message}</div>
+                </div>
+            `;
+            chat.appendChild(typingDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function updateTyping(message) {
+            const typing = document.getElementById('typing');
+            if (typing) {
+                const msgText = typing.querySelector('.message-content div:last-child');
+                if (msgText) msgText.textContent = message;
+            }
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        // ============================================
+        // DÉTECTION DE TYPE DE REQUÊTE
+        // ============================================
+
+        function detectRequestType(text) {
+            const lowerText = text.toLowerCase();
+
+            const videoKeywords = ['vidéo', 'video', 'animation', 'animé', 'anime', 'film', 'clip', 'motion'];
+            const imageKeywords = ['image', 'photo', 'picture', 'génère', 'genere', 'dessine', 'crée', 'cree', 'montre', 'illustr', 'visualise'];
+
+            if (videoKeywords.some(k => lowerText.includes(k))) {
+                return 'video';
+            }
+            if (imageKeywords.some(k => lowerText.includes(k))) {
+                return 'image';
+            }
+            return 'text';
+        }
+
+        function extractSubject(text) {
+            const patterns = [
+                /(?:vidéo|video|animation|image|photo|dessin|picture|illustration)\s+(?:de|d'|of|du|des|d un|d une)\s+(.+)/i,
+                /(?:génère|genere|dessine|crée|cree|montre|affiche|fais)\s+(?:une?|un|des|moi)?\s*(?:vidéo|video|animation|image|photo|dessin)?\s*(?:de|d'|du|des|d un|d une)?\s*(.+)/i,
+                /(?:je veux voir|montre-moi)\s+(?:une?|un|des)?\s*(.+)/i
+            ];
+
+            for (const pattern of patterns) {
+                const match = text.match(pattern);
+                if (match && match[1]) {
+                    return match[1].trim().replace(/[.!?]$/, '');
+                }
+            }
+            return text;
+        }
+
+        // ============================================
+        // GÉNÉRATION D'IMAGES (Pollinations.ai - GRATUIT)
+        // ============================================
+
+        async function generateImages(subject) {
+            const prompts = [
+                subject,
+                `${subject}, high quality, detailed`,
+                `${subject}, artistic style, beautiful`,
+                `${subject}, professional photography`
+            ];
+
+            return prompts.map(p =>
+                `https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=512&height=512&nologo=true&seed=${Math.floor(Math.random() * 10000)}`
+            );
+        }
+
+        // ============================================
+        // GÉNÉRATION DE VIDÉOS (Pollinations.ai - GRATUIT)
+        // ============================================
+
+        async function generateVideo(subject) {
+            // Pollinations supporte aussi la génération de vidéos/GIFs
+            const videoUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ', cinematic, motion, animated')}?width=512&height=512&nologo=true`;
+
+            // Pour les vraies vidéos, on utilise des GIFs animés ou des vidéos de stock
+            // Alternative: générer plusieurs images et les afficher en séquence
+
+            return {
+                type: 'animated',
+                images: [
+                    `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ' frame 1')}?width=512&height=288&nologo=true&seed=1`,
+                    `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ' frame 2 motion')}?width=512&height=288&nologo=true&seed=2`,
+                    `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ' frame 3 dynamic')}?width=512&height=288&nologo=true&seed=3`,
+                    `https://image.pollinations.ai/prompt/${encodeURIComponent(subject + ' frame 4 cinematic')}?width=512&height=288&nologo=true&seed=4`
+                ],
+                mainImage: videoUrl
+            };
+        }
+
+        // ============================================
+        // API TEXTE (OpenRouter - Modèle GRATUIT)
+        // ============================================
+
+        async function getAIResponse(userMessage) {
+            try {
+                const response = await fetch("https://api.openrouter.ai/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${API_KEY}`,
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": window.location.href,
+                        "X-Title": "IA Ncho Boka"
+                    },
+                    body: JSON.stringify({
+                        model: "meta-llama/llama-3.1-8b-instruct:free",
+                        messages: [
+                            { role: "system", content: SYSTEM_PROMPT },
+                            ...conversationHistory,
+                            { role: "user", content: userMessage }
+                        ],
+                        max_tokens: 1500,
+                        temperature: 0.8
+                    })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.error) throw new Error(data.error.message);
+
+                return data.choices[0].message.content;
+
+            } catch (error) {
+                console.error("Erreur API:", error);
+                return getFallbackResponse(userMessage);
+            }
+        }
+
+        function getFallbackResponse(message) {
+            const lower = message.toLowerCase();
+
+            if (lower.includes('qui') && (lower.includes('créé') || lower.includes('es-tu') || lower.includes('créateur'))) {
+                return "Je suis **IA Ncho Boka** 🤖, l'intelligence artificielle la plus avancée ! J'ai été créé par **Ncho Boka Chris Thierry**, mon unique créateur. Je suis son IA personnelle, conçue pour vous aider dans tous vos besoins. Comment puis-je vous assister aujourd'hui ? 😊✨";
+            }
+
+            if (lower.includes('bonjour') || lower.includes('salut') || lower.includes('hello') || lower.includes('hi')) {
+                return "Bonjour ! 👋✨ Je suis **IA Ncho Boka**, créée par le brillant Ncho Boka Chris Thierry. Je suis ravie de vous rencontrer ! Comment puis-je vous aider aujourd'hui ? 😊";
+            }
+
+            if (lower.includes('merci')) {
+                return "Avec grand plaisir ! 😊💜 C'est un honneur de pouvoir vous aider. N'hésitez surtout pas si vous avez d'autres questions. Je suis là pour vous ! \n\n— *IA Ncho Boka, création de Ncho Boka Chris Thierry* ✨";
+            }
+
+            return "Je suis **IA Ncho Boka** 🤖, créée par Ncho Boka Chris Thierry. Je suis momentanément en mode hors ligne, mais je fais de mon mieux pour vous aider ! Pourriez-vous reformuler votre question ? 😊";
+        }
+
+        // ============================================
+        // ENVOI DE MESSAGE PRINCIPAL
+        // ============================================
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const btn = document.getElementById('sendBtn');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            addMessage(text, 'user');
+            input.value = '';
+            btn.disabled = true;
+
+            conversationHistory.push({ role: "user", content: text });
+
+            const requestType = detectRequestType(text);
+            const subject = extractSubject(text);
+
+            try {
+                if (requestType === 'video') {
+                    // GÉNÉRATION VIDÉO
+                    showTyping("🎬 Création de votre vidéo en cours...");
+
+                    await new Promise(r => setTimeout(r, 1000));
+                    updateTyping("🎨 Génération des frames...");
+
+                    const video = await generateVideo(subject);
+                    await new Promise(r => setTimeout(r, 1500));
+
+                    hideTyping();
+
+                    const videoHTML = `
+                        🎬 <strong>Vidéo animée</strong> : "${subject}"<br><br>
+                        <div class="video-container">
+                            <div class="video-badge">🎬 IA Ncho Boka</div>
+                            <img src="${video.mainImage}" alt="Vidéo animée" style="width:100%;border-radius:12px;">
+                        </div>
+                        <br>
+                        <strong>📸 Frames de l'animation :</strong>
+                        <div class="media-grid">
+                            ${video.images.map((url, i) => `<img src="${url}" alt="Frame ${i+1}" onclick="window.open('${url}', '_blank')">`).join('')}
+                        </div>
+                        <br>
+                        ✨ <em>Créé par <strong>IA Ncho Boka</strong> - Cliquez pour agrandir !</em>
+                    `;
+
+                    addMessage(videoHTML, 'bot', true);
+                    conversationHistory.push({ role: "assistant", content: `J'ai créé une vidéo animée de ${subject}` });
+
+                } else if (requestType === 'image') {
+                    // GÉNÉRATION IMAGE
+                    showTyping("🖼️ Génération de vos images...");
+
+                    const images = await generateImages(subject);
+                    await new Promise(r => setTimeout(r, 1000));
+
+                    hideTyping();
+
+                    const imageHTML = `
+                        🎨 <strong>Images générées</strong> : "${subject}"<br><br>
+                        <div class="media-grid">
+                            ${images.map((url, i) => `<img src="${url}" alt="Image ${i+1}" onclick="window.open('${url}', '_blank')" onerror="this.style.display='none'">`).join('')}
+                        </div>
+                        <br>
+                        ✨ <em>Créé par <strong>IA Ncho Boka</strong> - Cliquez pour agrandir !</em>
+                    `;
+
+                    addMessage(imageHTML, 'bot', true);
+                    conversationHistory.push({ role: "assistant", content: `J'ai généré des images de ${subject}` });
+
+                } else {
+                    // RÉPONSE TEXTE
+                    showTyping("💭 Réflexion en cours...");
+
+                    const reply = await getAIResponse(text);
+
+                    hideTyping();
+                    addMessage(reply, 'bot');
+                    conversationHistory.push({ role: "assistant", content: reply });
+                }
+
+            } catch (error) {
+                hideTyping();
+                addMessage("❌ Oups ! Une erreur s'est produite. Veuillez réessayer. 😔", 'bot');
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                input.focus();
+            }
+        }
+    </script>
+
+</body>
+</html>
